@@ -64,7 +64,7 @@
     "@erseco/mind-elixir-export-mermaid": "1.0.1",
     "@fontsource/arimo": "5.3.1",
     "@fontsource/inter": "5.3.2",
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@resvg/resvg-js": "2.6.2",
     "@types/node": "26.6.12",
     "@types/pngjs": "6.0.5",
@@ -72,15 +72,15 @@
     "@xmldom/xmldom": "0.9.12",
     "esbuild": "0.28.2",
     "jspdf": "4.2.1",
-    "mind-elixir": "6.0.3",
+    "mind-elixir": "6.0.4",
     "modern-screenshot": "4.7.0",
     "opentype.js": "2.0.2",
     "pele": "1.13.0",
     "pixelmatch": "8.0.0",
     "pngjs": "7.0.0",
     "prettier": "3.10.3",
-    "svg2pdf.js": "2.9.0",
-    "typescript": "7.0.2",
+    "svg2pdf.js": "2.10.0",
+    "typescript": "7.1.2",
     "vitest": "5.1.2"
   }
 }
