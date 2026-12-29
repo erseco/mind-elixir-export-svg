@@ -6,7 +6,7 @@ Measured on macOS 26.4 (Apple Silicon), Node 26.12: the layout table on 2026-11-
 
 ## Runtimes
 
-The renderer needs no DOM, canvas or network: it runs in Node 20+, Bun, Deno, workers and
+The renderer needs no DOM, canvas or network: it runs in Node 22+, Bun, Deno, workers and
 browsers, and gives byte-identical SVG in each (tested: Node and Chromium, Firefox and WebKit
 produce the same string for the same map). It needs `Intl.Segmenter` (Node 16+, Chromium 87+,
 Safari 14.1+, Firefox 125+). `downloadSvg` needs a browser.
