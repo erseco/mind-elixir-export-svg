@@ -64,11 +64,18 @@ describe("wrapText", () => {
     expect(lines("数学数学数学", 40)).toEqual(["数学", "数学", "数学"]);
   });
 
-  it("is linear: a 100,000-character label wraps quickly", () => {
+  it("measures at most twice the input length when wrapping 100,000 characters", () => {
     const long = "palabra ".repeat(12_500);
-    const start = performance.now();
-    const result = wrapText(long, f16, 560, arialMeasurer);
-    expect(performance.now() - start).toBeLessThan(500);
+    let measured = 0;
+    const counting = {
+      ...arialMeasurer,
+      width(text: string, font: Font) {
+        measured += text.length;
+        return arialMeasurer.width(text, font);
+      },
+    };
+    const result = wrapText(long, f16, 560, counting);
+    expect(measured).toBeLessThanOrEqual(2 * long.length);
     expect(result.length).toBeGreaterThan(1000);
     expect(result.every((l) => l.width <= 560)).toBe(true);
   });

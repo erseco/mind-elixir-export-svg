@@ -99,6 +99,16 @@ export const arialMeasurer: TextMeasurer = {
       : (kernRegular ??= decodeKerning(ARIAL_KERNING_REGULAR));
     let units = 0;
     let previous = -1;
+    // ASCII contains no emoji clusters. Avoid segmenting every word and space during wrapping.
+    if (/^[\x20-\x7e]+$/.test(text)) {
+      for (let i = 0; i < text.length; i++) {
+        const cp = text.charCodeAt(i);
+        units += table.get(cp)!;
+        if (i) units += kerning.get(previous * 0x10000 + cp) ?? 0;
+        previous = cp;
+      }
+      return (units / 1000) * font.size;
+    }
     for (const { segment } of graphemes.segment(text)) {
       if (EMOJI_CLUSTER.test(segment)) {
         units += EMOJI * 1000;
