@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 — 2026-12-31
+
+- Node.js 22 or later is required: Node.js 20 is past its end of life and is no longer tested (#20).
+- No changes in the code of the library. Development dependencies are updated.
+
 ## 0.3.0 — 2026-11-09
 
 - The layout follows Mind Elixir 6.0.0 (`SUPPORTED_MIND_ELIXIR_VERSION`). In 6.0.0 the map
