@@ -2,7 +2,9 @@ import { arrowGeometry, defaultDeltas, mainBranch, subBranch, summaryGeometry, t
 import { decorationLines, parseColor, type Color, type Radii } from "./css.js";
 import { readMap, type MapData } from "./data.js";
 import { SvgExportError, throwIfAborted } from "./errors.js";
-import { pathBounds as bounds, type Box, type Matrix } from "./geometry.js";
+import { GROUP } from "./profile.js";
+import { wrapText } from "./text/wrap.js";
+import { inflate, union, pathBounds as bounds, type Box, type Matrix } from "./geometry.js";
 import { embedImage } from "./images.js";
 import { layoutMap, type Layout, type PlacedNode, type PlacedText } from "./layout.js";
 import { resolveOptions, type ResolvedOptions } from "./options.js";
@@ -115,6 +117,101 @@ function label(
 }
 
 /** Turns a laid-out map into shapes. */
+// Adapted from Mind Elixir 6.1.0 src/group.ts (MIT, DjZhou). Only visible IDs
+// participate in nesting. A subtree changes the box but not the membership set.
+function groupShapes(map: MapData, layout: Layout, theme: ResolvedTheme, options: ResolvedOptions): Shape[] {
+  const shapes: Shape[] = [];
+  const visible = map.groups
+    .map((group) => ({
+      group,
+      ids: new Set(group.ids.filter((id) => layout.byId.has(id))),
+    }))
+    .sort((a, b) => a.ids.size - b.ids.size);
+  const drawn: { ids: Set<string>; box: Box }[] = [];
+  const paint = (value: unknown) => (typeof value === "string" ? parseColor(value) : null);
+  const tint = (color: Color, alpha: number) => ({ ...color, alpha: color.alpha * alpha });
+  const base = theme.color ?? BLACK;
+  for (const { group, ids } of visible) {
+    if (!ids.size) continue;
+    const boxes = Array.from(ids, (id) => {
+      const node = layout.byId.get(id)!;
+      return group.subtree ? node.wrapper : node.topic;
+    });
+    for (const inner of drawn) {
+      if (inner.ids.size < ids.size && [...inner.ids].every((id) => ids.has(id)))
+        boxes.push(inflate(inner.box, GROUP.gap));
+    }
+    const content = union(boxes)!;
+    const pad = Math.max(0, group.padding ?? GROUP.padding);
+    const frame = inflate(content, pad);
+    const { font, insetX, insetY, badgePadding } = GROUP;
+    const limit = Math.max(GROUP.minWidth, frame.width - 2 * insetX);
+    const lines = wrapText(group.label, font, limit - 2 * badgePadding, options.measure);
+    const lineHeight = font.size * GROUP.lineHeight;
+    const h = Math.round(lineHeight * lines.length);
+    const w = lines.reduce((max, line) => Math.max(max, line.width), 0) + 2 * badgePadding;
+    const extra = Math.max(0, h + insetY + GROUP.titleGap - pad);
+    frame.y -= extra;
+    frame.height += extra;
+    frame.width = Math.max(frame.width, w + 2 * insetX);
+    drawn.push({ ids, box: frame });
+
+    const s = group.style;
+    const accent = paint(s.stroke);
+    const fill = paint(s.fill) ?? (accent ? tint(accent, 0.06) : tint(base, 0.04));
+    const color = paint(s.labelColor) ?? accent ?? tint(base, 0.65);
+    const bg = paint(s.labelBgColor);
+    const raw = typeof s.strokeWidth === "string" ? parseFloat(s.strokeWidth) : s.strokeWidth;
+    const width = typeof raw === "number" && Number.isFinite(raw) && raw >= 0 ? raw : GROUP.strokeWidth;
+    const radius =
+      typeof s.borderRadius === "number" && Number.isFinite(s.borderRadius)
+        ? Math.max(0, s.borderRadius)
+        : GROUP.radius;
+    const dash =
+      typeof s.strokeDasharray === "string"
+        ? s.strokeDasharray
+            .trim()
+            .split(/[\s,]+/)
+            .map(Number)
+        : [];
+    shapes.push({
+      kind: "box",
+      layer: "groups",
+      box: inflate(frame, width / 2),
+      radii: radii(radius + width / 2),
+      fill,
+      opacity: 1,
+      border: {
+        color: accent ?? tint(base, 0.25),
+        width,
+        dash: dash.every((v) => Number.isFinite(v) && v >= 0) ? dash : undefined,
+      },
+    });
+    const x = frame.x + insetX;
+    const y = frame.y + insetY;
+    if (bg)
+      shapes.push({
+        kind: "box",
+        layer: "labels",
+        box: { x, y, width: w, height: h },
+        radii: radii(GROUP.badgeRadius),
+        fill: bg,
+        opacity: 1,
+      });
+    const { ascent, descent } = options.measure.vertical;
+    lines.forEach((line, i) => {
+      if (!line.text) return;
+      const baseline = y + lineHeight * (i + 0.5) + ((ascent - descent) * font.size) / 2;
+      shapes.push(
+        textShape("labels", [
+          run({ ...line, font, color, x: x + badgePadding - frame.x, y: baseline - frame.y }, frame, options, color),
+        ]),
+      );
+    });
+  }
+  return shapes;
+}
+
 async function draw(
   map: MapData,
   layout: Layout,
@@ -122,7 +219,7 @@ async function draw(
   options: ResolvedOptions,
   warn: Warn,
 ): Promise<Shape[]> {
-  const shapes: (Shape | Promise<Shape | null>)[] = [];
+  const shapes: (Shape | Promise<Shape | null>)[] = groupShapes(map, layout, theme, options);
   const stroke = (color: string, width: number, fallback: Color | null) => ({
     color: parseColor(color) ?? fallback ?? BLACK,
     width,

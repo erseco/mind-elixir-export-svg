@@ -190,3 +190,12 @@ describe("layoutTopic", () => {
     expect(layoutTopic(map.root, "main", false, custom, arialMeasurer).border).toBe(4);
   });
 });
+
+it("adds fallback leading only on the affected caption lines", () => {
+  const height = (topic: string) =>
+    lay({ nodeData: { id: "r", topic: "Root", children: [{ id: "a", topic }] } }).byId.get("a")!.topic.height;
+  const latin = height("Test");
+  expect(height("中文")).toBeGreaterThan(latin);
+  expect(height("مرحبا")).toBeGreaterThan(height("中文"));
+  expect(height("A\nمرحبا") - height("A\nB")).toBe(height("مرحبا") - latin);
+});

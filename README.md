@@ -53,11 +53,10 @@ Styles, tags, a summary and an arrow with its label, both sides. More SVGs, as G
 | Without a browser               | No                    | Yes                | Yes                |
 | Size, 311-node map              | 1,393,514 B (1.39 MB) | 128,543 B (129 kB) | 109,911 B (110 kB) |
 
-Mind Elixir's own `exportSvg()` is deprecated: it needs the editor's DOM, puts captions in
-`foreignObject` (which svg2pdf.js cannot draw), writes `width="auto"`, inserts captions as HTML
-and leaves out arrow and summary labels
-([#230](https://github.com/SSShooter/mind-elixir-core/issues/230),
-[#359](https://github.com/SSShooter/mind-elixir-core/issues/359)).
+The official [@mind-elixir/export-mindmap](https://github.com/mind-elixir/plugins/tree/main/packages/export-mindmap)
+captures a live editor as PNG, JPEG or WebP. It uses SVG with `foreignObject` during capture.
+Choose it for a raster image of the editor. Choose this package for a standalone vector file,
+selectable text, server-side rendering or a PDF pipeline that needs native SVG elements.
 
 ## Install
 
@@ -68,6 +67,40 @@ npm install @erseco/mind-elixir-export-svg
 It has no dependencies. It reads Mind Elixir data structurally, so it needs no Mind Elixir
 package at runtime. The layout follows Mind Elixir 6.0.0
 (`SUPPORTED_MIND_ELIXIR_VERSION`).
+
+## Node groups (Mind Elixir 6.1.0 data)
+
+Pass `mind.getData()` as usual. The exporter reads [groups](https://github.com/SSShooter/mind-elixir-core/blob/master/src/group.ts)
+from the map, paints frames behind branches and renders titles as native text. For example:
+
+```ts
+const { svg } = await renderSvg({
+  nodeData: {
+    id: "root",
+    topic: "Garden",
+    children: [
+      { id: "a", topic: "Basil" },
+      { id: "b", topic: "Mint" },
+    ],
+  },
+  direction: 1,
+  groups: [
+    {
+      id: "herbs",
+      nodeIds: ["a", "b"],
+      label: "Herbs",
+      includeSubtree: true,
+      padding: 14,
+      style: { stroke: "#13795b", strokeDasharray: "6 3", labelBgColor: "#e5f5ee" },
+    },
+  ],
+});
+```
+
+By default a frame encloses only the selected topics. Set `includeSubtree` to enclose their
+visible descendants. Missing and hidden members are ignored. Groups with no visible members
+are omitted. Nested frames leave room for inner titles. Titles wrap as plain text, without
+Markdown or KaTeX rendering. Reading groups does not change the measured layout baseline above.
 
 ## Use
 

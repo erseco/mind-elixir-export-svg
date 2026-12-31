@@ -56,7 +56,16 @@ export interface MapSummary {
   style: { stroke?: string | undefined; labelColor?: string | undefined };
 }
 
+export interface MapGroup {
+  ids: string[];
+  label: string;
+  subtree: boolean;
+  padding: number | undefined;
+  style: Record<string, unknown>;
+}
+
 export interface MapData {
+  groups: MapGroup[];
   root: MapNode;
   arrows: MapArrow[];
   summaries: MapSummary[];
@@ -242,6 +251,21 @@ export function readMap(input: unknown, limits: SvgExportLimits, theme?: Theme, 
       ];
     });
 
+  const groups = (Array.isArray(data.groups) ? data.groups : []).filter(isObject).map((group): MapGroup => {
+    const label = str(group.label) ?? "";
+    textLength += label.length;
+    if (textLength > limits.maxTextLength) {
+      throw new SvgExportError("LIMIT_EXCEEDED", "Group titles exceed the map text limit");
+    }
+    return {
+      ids: Array.isArray(group.nodeIds) ? group.nodeIds.filter((id): id is string => typeof id === "string") : [],
+      label,
+      subtree: group.includeSubtree === true,
+      padding: finite(group.padding),
+      style: isObject(group.style) ? group.style : {},
+    };
+  });
+
   const dir = direction ?? (typeof data.direction === "number" ? data.direction : undefined) ?? instanceDirection;
   const pickedTheme =
     theme ?? (isObject(data.theme) ? data.theme : undefined) ?? (isObject(instanceTheme) ? instanceTheme : undefined);
@@ -252,6 +276,7 @@ export function readMap(input: unknown, limits: SvgExportLimits, theme?: Theme, 
     root,
     arrows,
     summaries,
+    groups,
     direction: dir === 0 || dir === 1 || dir === 3 ? dir : 2,
     theme: validTheme,
     compact,

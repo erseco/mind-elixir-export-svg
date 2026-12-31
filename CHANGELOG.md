@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — 2026-12-31
+
+- Account for Arabic and CJK fallback line heights. Measure printable ASCII without grapheme segmentation.
+- Exercise the renderer against Mind Elixir 6.1.0 in browser tests.
+- Render Mind Elixir 6.1.0 node groups as styled SVG frames with wrapped titles, visible subtrees and nested groups.
+
 ## 0.3.1 — 2026-12-31
 
 - Node.js 22 or later is required: Node.js 20 is past its end of life and is no longer tested (#20).

@@ -7,7 +7,7 @@ import type { Box, Matrix } from "./geometry.js";
  */
 
 /** Stacking layers, painted in this order (Mind Elixir's z-index order). */
-export const LAYERS = ["branches", "nodes", "summaries", "arrows", "labels"] as const;
+export const LAYERS = ["groups", "branches", "nodes", "summaries", "arrows", "labels"] as const;
 export type Layer = (typeof LAYERS)[number];
 
 export interface Stroke {

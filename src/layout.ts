@@ -251,18 +251,34 @@ export function layoutTopic(
   const paragraphs = node.html ? [] : node.topic.replace(/\r\n?/g, "\n").split("\n");
   const textMaxContent = Math.max(0, ...paragraphs.map((p) => m.width(p.replace(/\t/g, " ").trimEnd(), font)));
   if (textLines.length) {
+    // Fallback fonts can extend above and below Arial. Keep leading local to each line.
+    let height = 0;
+    const offsets = textLines.map(({ text }) => {
+      const extra = Math.round(
+        fs *
+          (/\p{Script=Arabic}/u.test(text)
+            ? 0.4
+            : /[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(text)
+              ? 0.2
+              : 0),
+      );
+      const offset = height + strut.ascent + extra / 2;
+      height += strut.lineHeight + extra;
+      return offset;
+    });
+    const last = offsets[offsets.length - 1]!;
     atoms.push({
       width: Math.min(available, layoutUnit(textMaxContent)),
       marginLeft: 0,
       marginRight: 0,
-      ascent: (textLines.length - 1) * strut.lineHeight + strut.ascent,
-      descent: strut.descent,
+      ascent: last,
+      descent: height - last,
       place(x, baseline) {
         textLines.forEach((l, i) => {
           out.text.push({
             text: l.text,
             x,
-            y: baseline - (textLines.length - 1 - i) * strut.lineHeight,
+            y: baseline - last + offsets[i]!,
             width: l.width,
             font,
             color,

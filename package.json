@@ -1,6 +1,6 @@
 {
   "name": "@erseco/mind-elixir-export-svg",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Render Mind Elixir mind maps as standalone SVG with native text and vector shapes, laid out as Mind Elixir does, without a browser",
   "license": "MIT",
   "author": "Ernesto Serrano",
@@ -72,7 +72,7 @@
     "@xmldom/xmldom": "0.9.12",
     "esbuild": "0.28.2",
     "jspdf": "4.2.1",
-    "mind-elixir": "6.0.4",
+    "mind-elixir": "6.1.0",
     "modern-screenshot": "4.7.0",
     "opentype.js": "2.0.2",
     "pele": "1.13.0",

@@ -6,6 +6,7 @@ export interface MindElixirData {
   nodeData: object;
   arrows?: readonly object[] | undefined;
   summaries?: readonly object[] | undefined;
+  groups?: readonly object[] | undefined;
   direction?: number | undefined;
   theme?: Theme | undefined;
   /** Mind Elixir's compact layout. Omitted means not compact. */
