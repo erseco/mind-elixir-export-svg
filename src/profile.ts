@@ -67,3 +67,19 @@ export const COMPACT_GAPS: Readonly<Record<string, string>> = Object.freeze({
   "--main-gap-x": "30px",
   "--main-gap-y": "6px",
 });
+
+// Mind Elixir 6.1.0, src/group.ts and .svg-label[data-type="group"] in src/index.css.
+export const GROUP = {
+  padding: 12,
+  gap: 10,
+  insetX: 10,
+  insetY: 6,
+  titleGap: 6,
+  minWidth: 40,
+  radius: 10,
+  strokeWidth: 1.5,
+  badgeRadius: 4,
+  badgePadding: 2,
+  font: { size: 12, weight: 500, style: "normal" },
+  lineHeight: 1.3,
+} as const;

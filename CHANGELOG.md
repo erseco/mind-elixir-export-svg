@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Render Mind Elixir 6.1.0 node groups as styled SVG frames with wrapped titles, visible subtrees and nested groups.
+
 ## 0.3.0 — 2026-11-09
 
 - The layout follows Mind Elixir 6.0.0 (`SUPPORTED_MIND_ELIXIR_VERSION`). In 6.0.0 the map
